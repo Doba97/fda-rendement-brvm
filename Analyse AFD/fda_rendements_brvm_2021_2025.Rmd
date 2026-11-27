@@ -1,7 +1,7 @@
 ---
 title: "Analyse de données fonctionnelles des trajectoires de rendements des actions de la BRVM (2021-2025)"
 subtitle: "Description des données, lissage par B-splines et pénalisation"
-author: "SORO Doba Issiaka"
+author: "SORO Doba Issiaka et ZOUMIRATH FAMI"
 date: "`r format(Sys.Date(), '%d/%m/%Y')`"
 lang: fr
 output:
@@ -63,7 +63,7 @@ atypiques. L'étude est descriptive : elle ne constitue pas une recommandation d
 
 Les données ont été **collectées et nettoyées par nos soins**. Toute la chaîne, du téléchargement au fichier
 propre, est documentée dans le dépôt GitHub du projet :
-**[github.com/kouameruben/pybrvm](https://github.com/kouameruben/pybrvm)** (voir le fichier `README`, qui
+**[github.com/Doba97/fda-rendement-brvm](https://github.com/Doba97/fda-rendement-brvm)** (voir le fichier `README`, qui
 détaille chaque étape, les contrôles et les limites).
 
 En résumé :
@@ -151,16 +151,16 @@ tibble(
 ) 
 ```
 
-**Interprétation.** Le jeu retenu contient 34 actions observées sur 261 semaines (du 8 janvier 2021 au
+Le jeu retenu contient 34 actions observées sur 261 semaines (du 8 janvier 2021 au
 2 janvier 2026, la semaine étant étiquetée par son vendredi). Sur 8 874 couples action × semaine possibles,
 8 868 sont observés : la base est quasi complète, ce qui est une condition nécessaire pour traiter chaque
 action comme une courbe.
 
 
 **Variable étudiée** : le rendement logarithmique hebdomadaire,
-$r_{i}(t) = \ln\big(P_i(t) / P_i(t-1)\big)$ (colonne `Rendement_prix_log`).
+$r_{i}(t) = \ln\left(\frac{P_i(t)}{P_i(t-1)}\right)$ (colonne `Rendement_prix_log`).
 Chaque action est représentée par sa **trajectoire cumulée**
-$X_i(t) = \ln\big(P_i(t) / P_i(0)\big)$, somme des rendements depuis la première
+$X_i(t) = \ln\left(\frac{P_i(t)}{P_i(0)}\right)$, somme des rendements depuis la première
 semaine. Elle est calculée à partir des prix pour ne pas fausser les titres qui
 ont des semaines manquantes.
 
@@ -227,7 +227,7 @@ cat("Rendements manquants au total :", sum(manquants$Rendements_manquants),
 manquants %>% filter(Prix_manquants > 0)
 ```
 
-**Interprétation.** Seuls 6 prix sur 8 874 manquent, et ils concernent trois titres : BNBC (1 semaine),
+Seuls 6 prix sur 8 874 manquent, et ils concernent trois titres : BNBC (1 semaine),
 STAC (1) et SAFC (4). Les 45 rendements manquants viennent surtout de la première semaine de chaque titre
 (34 au total, faute de semaine précédente) et des semaines qui suivent une semaine sans cotation. Ces trois
 titres sont écartés du lissage (partie 2) : mieux vaut 31 courbes complètes que des courbes dont on aurait
@@ -354,54 +354,11 @@ ggplot(cdf, aes(Titre1, Titre2, fill = r)) +
 cat("Corrélation moyenne entre deux actions :", round(mean(C[upper.tri(C)]), 3), "\n")
 ```
 
-**Interprétation.** La corrélation moyenne entre deux actions est de 0,063 : les rendements hebdomadaires de
+ La corrélation moyenne entre deux actions est de 0,063 : les rendements hebdomadaires de
 la BRVM évoluent presque indépendamment les uns des autres. Pour un portefeuille, c'est un résultat favorable à la
 diversification, à nuancer car beaucoup de titres sont peu échangés : une absence de variation une semaine donnée
 n'est alors pas une information de marché. Les paires les plus liées (NTLC-STBC, banques du groupe BOA) sont
 des groupes que l'on s'attend à voir évoluer ensemble.
-
-
-## Synthèse de la partie 1
-
-**Composition de l'échantillon.** L'étude porte sur `r n_titres` actions de la BRVM
-observées sur `r n_semaines` semaines, de janvier 2021 à décembre 2025. Le secteur
-bancaire domine (13 actions, soit 38 %), devant l'agriculture, l'énergie et
-l'industrie (3 actions chacun), la distribution, les services publics et les
-télécoms (2 chacun) et le transport (1). Cinq actions n'ont pas de secteur renseigné.
-
-**Niveau et dispersion des rendements.** Les rendements log hebdomadaires moyens sont
-proches de zéro (de −0,2 % à +1,4 %) et très inférieurs à leur écart-type, qui va de
-2,6 % (SNTS, CBIBF) à 10,6 % (SAFC). Leur distribution est très concentrée autour de
-zéro, avec des queues épaisses, et entre 6 % et 19 % des semaines sont sans variation
-de cours selon l'action. Le bruit hebdomadaire domine donc la tendance, ce qui motive
-l'étude des trajectoires cumulées.
-
-**Forme des trajectoires cumulées.** La trajectoire moyenne présente une hausse en 2021,
-un palier de 2022 à 2024, puis une reprise en 2025. Les courbes s'écartent de plus en
-plus avec le temps (la variabilité entre actions augmente). Les cumuls finaux vont de
-−0,49 (ORGT) à 3,63 (STBC) ; seules ORGT et ONTBF ont un cumul final négatif. STBC et
-NTLC (cumuls supérieurs à 3), et dans une moindre mesure SAFC (environ 2,3), se
-détachent nettement des autres. STBC et NTLC ont en outre un saut simultané au
-printemps 2021, dont l'origine reste à confirmer.
-
-**Co-mouvement des actions.** Les corrélations entre rendements hebdomadaires sont
-globalement faibles : la corrélation moyenne entre deux actions est de
-`r round(mean(C[upper.tri(C)]), 2)`. Quelques paires ressortent d'après la matrice,
-notamment NTLC et STBC, STAC et SAFC, SOGC et SPHC, ainsi que les banques BOAB, BOAM
-et BOAS. Les corrélations négatives sont rares et faibles. Cette faible corrélation
-hebdomadaire n'exclut pas des mouvements communs de plus long terme, visibles sur la
-trajectoire moyenne.
-
-**Limites.**
-
-- les prix sont rétro-ajustés par la source des fractionnements, mais pas des dividendes ;
-- les niveaux de prix de début 2021 de STBC et NTLC ne sont pas confirmés ;
-- six hausses de 2022 et quelques dividendes de 2021 restent non expliqués ;
-- l'échantillon se limite à 34 courbes (31 pour le lissage, après retrait des actions à semaines manquantes), ce qui rend les regroupements en profils fragiles.
-
-La partie suivante est le **lissage** des trajectoires (B-splines), puis la
-pénalisation ; la statistique exploratoire fonctionnelle (moyenne, variance,
-covariance, ACP) viendra ensuite.
 
 
 # Partie 2 : Lissage sans pénalisation
@@ -455,7 +412,7 @@ matplot(tt, X, type = "l", xaxt = "n", xlab = "",
 axe_annees()
 ```
 
-**Interprétation.** Toutes les trajectoires partent de 0 et se dispersent avec le temps. Deux titres se
+ Toutes les trajectoires partent de 0 et se dispersent avec le temps. Deux titres se
 détachent nettement dès le printemps 2021 avec des sauts d'environ 1,5 (NTLC et STBC, cumuls finaux supérieurs
 à 3) ; à l'autre extrémité, quelques titres terminent en territoire négatif. La plupart des actions évoluent
 entre −0,5 et 1,7 sur la période.
@@ -495,7 +452,7 @@ lines(tt, fhat, col = 4, lwd = 2)
 axe_annees()
 ```
 
-**Interprétation.** Avec 20 nœuds seulement, la courbe lissée suit bien la hausse de long terme de SNTS
+ Avec 20 nœuds seulement, la courbe lissée suit bien la hausse de long terme de SNTS
 (forte reprise à partir de 2024) mais arrondit les petits paliers : c'est un lissage volontairement grossier, qui
 sert d'illustration. Le bon nombre de nœuds est choisi plus loin sur des critères chiffrés.
 
@@ -515,7 +472,7 @@ Le calcul matriciel n'est pas refait à la main : `Data2fd` le fait pour nous.
 head(chat2$coefs)
 ```
 
-**Interprétation.** Une trajectoire de 261 points est résumée par 22 coefficients (20 nœuds + 2). C'est cette
+ Une trajectoire de 261 points est résumée par 22 coefficients (20 nœuds + 2). C'est cette
 réduction de dimension qui rend possible, ensuite, le calcul de moyennes et d'ACP sur des courbes.
 
 
@@ -536,7 +493,7 @@ axe_annees()
 par(mfrow = c(1, 1))
 ```
 
-**Interprétation.** La dérivée première de SNTS reste proche de 0 (de l'ordre de ±1 % par semaine) avec quelques
+La dérivée première de SNTS reste proche de 0 (de l'ordre de ±1 % par semaine) avec quelques
 accélérations ponctuelles : le titre progresse par à-coups plutôt que de façon continue. Le fort creux au tout
 début de 2021 est un effet de bord : à l'origine toutes les trajectoires sont forcées à 0 et la dérivée y est mal
 estimée ; on n'interprète pas les premières semaines. Avec une base d'ordre 4, la dérivée seconde n'est que
@@ -562,7 +519,7 @@ for (K in c(8, 20, 60, 130)) {
 par(mfrow = c(1, 1))
 ```
 
-**Interprétation.** STBC est un cas difficile : un saut brutal en 2021, puis un long palier, puis un nouveau
+STBC est un cas difficile : un saut brutal en 2021, puis un long palier, puis un nouveau
 saut en 2025. Avec 8 nœuds, la courbe arrondit le saut de 2021 et s'écarte des données (sous-ajustement) ; avec
 20 nœuds, il reste adouci ; à partir de 60 nœuds, la courbe suit le saut et le palier. Un lissage trop fort
 effacerait donc précisément les événements (annonces, opérations sur le capital) qui intéressent l'analyste.
@@ -597,7 +554,7 @@ par(mfrow = c(1, 1))
 cat("Nombre de noeuds minimisant le GCV :", K_gcv, "\n")
 ```
 
-**Lecture du tableau.** L'EQM diminue sans cesse quand on ajoute des nœuds (de 0,0065 avec 8 nœuds à 0,0004 avec 130), ce qui est normal : plus la base est riche, plus elle colle aux données, bruit compris. Le GCV, lui, descend jusqu'à 80 nœuds (0,00164) puis remonte (0,00165 à 100 nœuds, 0,00168 à 130) : au-delà de 80 nœuds, on ajuste du bruit. **Choix : 80 nœuds.** La courbe du GCV est toutefois très plate entre 60 et 130 nœuds ; le choix de 80 est donc peu sensible, et 60 nœuds donneraient des courbes un peu plus lisses pour un GCV très proche (0,00187).
+ L'EQM diminue sans cesse quand on ajoute des nœuds (de 0,0065 avec 8 nœuds à 0,0004 avec 130), ce qui est normal : plus la base est riche, plus elle colle aux données, bruit compris. Le GCV, lui, descend jusqu'à 80 nœuds (0,00164) puis remonte (0,00165 à 100 nœuds, 0,00168 à 130) : au-delà de 80 nœuds, on ajuste du bruit. **Choix : 80 nœuds.** La courbe du GCV est toutefois très plate entre 60 et 130 nœuds ; le choix de 80 est donc peu sensible, et 60 nœuds donneraient des courbes un peu plus lisses pour un GCV très proche (0,00187).
 
 ```{r choix}
 K_choisi <- K_gcv        # à modifier si besoin
@@ -651,7 +608,7 @@ matplot(tt, fhatspl, type = "l", xaxt = "n", xlab = "", ylab = "",
 par(mfrow = c(1, 1))
 ```
 
-**Interprétation.** Les courbes lissées sont presque indiscernables des courbes observées : la base à 82
+Les courbes lissées sont presque indiscernables des courbes observées : la base à 82
 fonctions conserve la structure de chaque action (paliers, sauts, tendances) en retirant seulement le bruit de
 très court terme.
 
@@ -667,7 +624,7 @@ for (j in ex_lissage) {
 par(mfrow = c(1, 1))
 ```
 
-**Interprétation.** Les quatre profils sont bien restitués : tendance haussière avec reprise en 2024 pour SNTS,
+Les quatre profils sont bien restitués : tendance haussière avec reprise en 2024 pour SNTS,
 baisse puis rebond tardif en 2025 pour ORGT, deux sauts séparés par un long palier pour STBC, hausse puis
 retournement marqué en 2025 pour FTSC. La courbe lissée traverse les points observés sans les dépasser.
 
@@ -701,22 +658,12 @@ matplot(tt, fprim_toutes, type = "l", xaxt = "n", xlab = "",
 abline(h = 0, col = 2); axe_annees()
 ```
 
-**Interprétation.** Les rendements instantanés oscillent autour de 0 pour la quasi-totalité des titres, avec des
+ Les rendements instantanés oscillent autour de 0 pour la quasi-totalité des titres, avec des
 pics isolés (jusqu'à ±0,2 par semaine) qui correspondent aux sauts de cours. Les valeurs extrêmes en tout début de
 période sont un effet de bord (voir plus haut). Pour l'analyste, la dérivée sert à **dater** les épisodes de forte
 hausse ou baisse ; elle ne doit pas être lue semaine par semaine.
 
-
-## Synthèse de la partie 2
-
-- **Données** : 31 trajectoires cumulées ln(P/P0) sur 261 semaines. Trois actions (BNBC, SAFC, STAC) ont été retirées car elles ont des semaines manquantes.
-- **Base choisie** : B-splines cubiques (ordre 4), `r K_choisi` nœuds équirépartis, soit `r K_choisi + 2` coefficients par courbe contre `r n` mesures. Les nœuds équirépartis équivalent aux quantiles car les semaines sont régulières.
-- **Critère** : le GCV est minimal à 80 nœuds (0,00164) mais reste presque constant de 60 à 130 nœuds ; l'EQM seule décroît toujours et ne peut servir à choisir.
-- **Qualité de l'ajustement** : écart-type des résidus de 0,028 ; les moins bien approchées sont FTSC, NEIC, CFAC, UNXC, BOAM, PRSC (0,034 à 0,044).
-- **Dérivées** : le rendement instantané (dérivée première) est bien plus bruité que la trajectoire ; la dérivée seconde est seulement continue avec une base cubique.
-- **Limites** : trois actions retirées (échantillon de `r N` titres), GCV dominé par les grandes amplitudes, prix rétro-ajustés par la source (pas pour les dividendes).
-
-`fdsmooth` (`r N` courbes lissées, sans pénalisation) est comparé dans la partie suivante au lissage avec pénalisation.
+On passe au lissage pénalisé parce que la méthode sans pénalisation oblige à choisir arbitrairement le nombre et l'emplacement des nœuds, et ce choix change la forme des courbes (avec 8 nœuds, le saut de STBC en 2021 est arrondi). Avec la pénalisation, on place un nœud par semaine et un seul paramètre λ, choisi par le critère GCV, règle la régularité. 
 
 # Partie 3 : Lissage avec pénalisation
 
@@ -748,7 +695,7 @@ lambdas <- exp((1:20) - 10)
 signif(lambdas, 3)
 ```
 
-**Interprétation.** La grille couvre 20 valeurs de $\lambda$ de $1{,}2\times10^{-4}$ à $2{,}2\times10^{4}$ : du lissage
+La grille couvre 20 valeurs de $\lambda$ de $1{,}2\times10^{-4}$ à $2{,}2\times10^{4}$ : du lissage
 quasi nul (interpolation des données) au lissage très fort (courbe presque droite). C'est une échelle
 logarithmique, adaptée au fait que l'effet de $\lambda$ est multiplicatif.
 
@@ -777,7 +724,7 @@ tab_pen$GCV <- signif(tab_pen$GCV, 3)
 tab_pen
 ```
 
-**Interprétation.** Quand $\lambda$ croît de $e^{-9}$ à $e^{10}$, les degrés de liberté passent de 260,5 (presque un
+Quand $\lambda$ croît de $e^{-9}$ à $e^{10}$, les degrés de liberté passent de 260,5 (presque un
 paramètre par semaine) à 8,6 et l'erreur d'ajustement (EQM) de $5\times10^{-9}$ à $6{,}8\times10^{-3}$. Le GCV
 décroît de 0,00160 jusqu'à 0,00133 pour $\lambda=e^{-2}$, puis remonte jusqu'à 0,00722 : il présente un
 **minimum net à l'intérieur de la grille** (valeurs voisines : 0,00138 pour $e^{-3}$ et 0,00135 pour $e^{-1}$).
@@ -798,7 +745,7 @@ cat("lambda optimal (GCV) : exp(", i_opt - 10, ") =", signif(lambda_opt, 3),
 if (i_opt %in% c(1, 20)) cat("Attention : l'optimum est au bord de la grille, il faut l'élargir.\n")
 ```
 
-**Interprétation.** Le GCV en U confirme qu'il existe un bon compromis. Le $\lambda$ retenu est **$e^{-2}$
+Le GCV en U confirme qu'il existe un bon compromis. Le $\lambda$ retenu est **$e^{-2}$
 (≈ 0,135), pour 149,8 degrés de liberté** sur 261 observations : la courbe garde plus de la moitié de la
 flexibilité des données. Ce résultat est une information sur les données : les cours de la BRVM ne sont pas
 une tendance lisse entourée d'un petit bruit, ils évoluent par paliers et par sauts réels (prix échangés en
@@ -819,7 +766,7 @@ matplot(tt, fhat_pen, type = "l", xaxt = "n", xlab = "", ylab = "",
 par(mfrow = c(1, 1))
 ```
 
-**Interprétation.** Comme avec la base à 80 nœuds, le lissage pénalisé préserve toutes les formes de trajectoires ;
+ Comme avec la base à 80 nœuds, le lissage pénalisé préserve toutes les formes de trajectoires ;
 à l'échelle du graphique, la différence avec les courbes observées est invisible.
 
 
@@ -845,7 +792,7 @@ meilleur <- which.min(comparaison$GCV)
 cat("Meilleur modèle selon le GCV :", comparaison$Modele[meilleur], "\n")
 ```
 
-**Interprétation.** Le modèle pénalisé est meilleur sur tous les indicateurs : GCV 0,00133 contre 0,00164, EQM
+Le modèle pénalisé est meilleur sur tous les indicateurs : GCV 0,00133 contre 0,00164, EQM
 $2{,}4\times10^{-4}$ contre $7{,}7\times10^{-4}$, écart-type des résidus 1,56 % contre 2,78 %. Il utilise plus de
 degrés de liberté (149,8 contre 82), mais le GCV tient compte de cette complexité accrue : le gain d'ajustement
 est donc réel et non obtenu au prix d'un sur-ajustement. **On retient le modèle pénalisé.** Avec 261 nœuds et une
@@ -867,7 +814,7 @@ plot.new(); legend("center", legend = c("observé", "sans pénalisation", "péna
                    col = c(1, 4, 2), lwd = c(NA, 2, 2), pch = c(20, NA, NA), bty = "n")
 ```
 
-**Interprétation.** Sur les quatre titres, les deux lissages sont superposés presque partout : à l'échelle du
+Sur les quatre titres, les deux lissages sont superposés presque partout : à l'échelle du
 graphique, la différence entre les deux modèles est faible, et elle apparaît surtout dans les dérivées.
 
 
@@ -884,7 +831,7 @@ abline(h = 0, col = "grey60"); axe_annees()
 legend("topright", legend = c("sans pénalisation", "pénalisé"), col = c(4, 2), lwd = c(1, 2), bty = "n")
 ```
 
-**Interprétation.** Les deux dérivées ont la même forme générale : alternance de phases de hausse et de baisse
+Les deux dérivées ont la même forme générale : alternance de phases de hausse et de baisse
 de quelques points de pourcentage par semaine. Le modèle pénalisé ne présente pas l'envolée de fin de période de
 la version sans pénalisation, qui est un effet de bord. La dérivée reste cependant oscillante : aux échelles
 hebdomadaires on lit des tendances locales, pas un « rendement instantané » stable. C'est la limite de ce type
@@ -903,7 +850,7 @@ data.frame(Action = colnames(X),
   arrange(desc(Ecart_type_residus)) %>% head(10)
 ```
 
-**Interprétation.** Les résidus du modèle pénalisé sont environ deux fois plus faibles que sans pénalisation
+Les résidus du modèle pénalisé sont environ deux fois plus faibles que sans pénalisation
 (maximum de 0,027 par titre, pour FTSC ; 0,021 pour CFAC et NEIC ; 0,020 pour UNXC). Ce sont presque les mêmes
 titres que dans la partie 2 (FTSC, CFAC, NEIC, UNXC, BOAM, PRSC) : leurs trajectoires sont les plus heurtées.
 Quelques points isolés atteignent encore ±0,2 fin 2025 : sauts de cours que même un modèle souple ne suit pas
@@ -969,7 +916,7 @@ axe_annees()
 legend("topleft", legend = secteurs, col = coul_secteur, lty = 1, cex = 0.6, bty = "n")
 ```
 
-**Interprétation.** Aucun secteur ne se détache clairement. Les banques, qui forment le groupe le plus
+ Aucun secteur ne se détache clairement. Les banques, qui forment le groupe le plus
 nombreux (13 titres), couvrent presque toute l'étendue des performances, des plus faibles aux plus fortes. Le
 secteur d'activité n'est donc pas, à lui seul, un bon indicateur du profil de performance d'une action ; on
 vérifiera plus bas si l'ACP le confirme.
@@ -986,7 +933,7 @@ lines(moy_fd, lwd = 2, col = col_moy)
 axe_annees()
 ```
 
-**Interprétation.** La trajectoire moyenne suit trois phases : une hausse de 2021 au début de 2022 (jusqu'à
+La trajectoire moyenne suit trois phases : une hausse de 2021 au début de 2022 (jusqu'à
 environ 0,7), un palier de 2022 à 2024 (entre 0,55 et 0,7), puis une reprise en 2025 qui l'amène à environ 1,1.
 Un cumul de 1,1 correspond à un cours multiplié par exp(1,1) ≈ 3 en moyenne géométrique, hors dividendes. Cette valeur est à
 prendre avec prudence : l'échantillon ne comprend que des titres cotés en continu sur toute la période, ce qui
@@ -1009,7 +956,7 @@ legend("topleft", legend = c("moyenne (toutes)", "moyenne sans STBC / NTLC"),
        col = c(col_moy, col_alt), lwd = 2, bty = "n")
 ```
 
-**Interprétation.** Sans STBC et NTLC, la moyenne finit à environ 0,93 (cours ×2,5) contre 1,1 (×3) avec
+Sans STBC et NTLC, la moyenne finit à environ 0,93 (cours ×2,5) contre 1,1 (×3) avec
 elles. L'écart est de l'ordre de 0,15 à 0,2 sur presque toute la période, mais la forme (hausse, palier, reprise
 en 2025) reste la même. Deux titres sur 31 décalent donc le **niveau** de la moyenne d'environ un cinquième sans
 changer la **dynamique**. Pour décrire un titre typique de la cote, la moyenne sans ces deux titres est plus
@@ -1031,7 +978,7 @@ lines(tt, fnmoy - 2 * fnsd, lwd = 2, col = 4, lty = 2)
 axe_annees()
 ```
 
-**Interprétation.** La bande « moyenne ± 2 écarts-types » est très large : de −0,7 à 2,1 environ en 2022-2024, et
+La bande « moyenne ± 2 écarts-types » est très large : de −0,7 à 2,1 environ en 2022-2024, et
 jusqu'à 2,8 fin 2025. Elle contient presque toutes les trajectoires ; seules STBC et NTLC la dépassent par le haut.
 Pour un investisseur, l'écart de performance entre un bon et un mauvais choix de titre est considérable : sur
 cinq ans, le cours peut être divisé par 2 (cumul −0,7) ou multiplié par 8 (cumul 2,1).
@@ -1043,7 +990,7 @@ plot(tt, fnsd, type = "l", lwd = 2, col = col_alt, xaxt = "n", xlab = "", ylab =
 axe_annees()
 ```
 
-**Interprétation.** L'écart-type passe de 0 à environ 0,5 au printemps 2021, au moment du saut simultané de
+ L'écart-type passe de 0 à environ 0,5 au printemps 2021, au moment du saut simultané de
 STBC et NTLC (dont l'origine reste à confirmer, voir les limites). Il reste ensuite autour de 0,7 de 2022 à 2024,
 puis monte à environ 0,9 en 2025. L'essentiel de la dispersion est donc acquis dès 2021-2022 ; ensuite, elle
 progresse lentement, à mesure que les performances s'accumulent.
@@ -1065,7 +1012,7 @@ cov_mat  <- eval.bifd(grille, grille, cov_bifd)
 filled.contour(grille, grille, cov_mat, plot.axes = ax_an(), main = "Surface de covariance")
 ```
 
-**Interprétation.** La covariance est faible en 2021 puis croît avec le temps : de 0,3 à 0,6 environ entre 2022
+ La covariance est faible en 2021 puis croît avec le temps : de 0,3 à 0,6 environ entre 2022
 et 2024, avec un maximum d'environ 0,8 en 2025. Les valeurs les plus élevées se trouvent le long de la diagonale
 (variance de chaque semaine) et dans le coin 2025-2025 : c'est en fin de période que les écarts entre titres sont
 les plus marqués.
@@ -1076,7 +1023,7 @@ cor_mat <- cor.fd(grille, fd_obj)             # matrice de corrélation empiriqu
 filled.contour(grille, grille, cor_mat, plot.axes = ax_an(), main = "Surface de corrélation")
 ```
 
-**Interprétation.** Presque toutes les semaines de 2022 à 2025 sont corrélées à plus de 0,8 entre elles : un titre
+Presque toutes les semaines de 2022 à 2025 sont corrélées à plus de 0,8 entre elles : un titre
 qui se classe haut ou bas fin 2021 conserve en général ce rang ensuite. Les premières semaines de 2021 sont peu
 corrélées au reste de la période (autour de 0 à 0,4) : elles renseignent peu sur la suite. La corrélation baisse
 un peu (0,6 à 0,8) entre 2022 et fin 2025 : il y a eu des reclassements. Attention : les trajectoires cumulées
@@ -1191,7 +1138,7 @@ groupe <- cutree(cl, k_opt)
 coul_g <- brewer.pal(max(3, k_opt), "Set1")[1:k_opt]
 ```
 
-**Interprétation.** Le critère de silhouette est maximal pour 2 groupes (0,748), puis chute (0,455 pour 3
+Le critère de silhouette est maximal pour 2 groupes (0,748), puis chute (0,455 pour 3
 groupes, 0,38 à 0,40 de 4 à 6). Mais ces deux groupes isolent simplement STBC et NTLC (2 titres) des 29 autres : la
 silhouette est élevée parce que ces deux titres sont très éloignés du reste, pas parce que la cote se découpe
 en deux familles. Cette classification est donc surtout une **détection de titres atypiques** ; pour
@@ -1208,7 +1155,7 @@ axe_annees()
 par(mfrow = c(1, 1))
 ```
 
-**Interprétation.** Le dendrogramme confirme que NTLC et STBC ne rejoignent le reste qu'à une hauteur d'environ 70,
+Le dendrogramme confirme que NTLC et STBC ne rejoignent le reste qu'à une hauteur d'environ 70,
 alors que les 29 autres titres se regroupent progressivement en dessous de 37. Il n'y a pas de coupure nette dans
 ces 29 titres.
 
@@ -1223,7 +1170,7 @@ axe_annees()
 legend("topleft", legend = paste("Groupe", 1:k_opt, paste0("(", table(groupe), ")")), col = coul_g, lwd = 2, bty = "n")
 ```
 
-**Interprétation.** Le groupe 1 (29 titres) a une trajectoire moyenne qui finit vers 0,9 ; le groupe 2 (NTLC et STBC)
+ Le groupe 1 (29 titres) a une trajectoire moyenne qui finit vers 0,9 ; le groupe 2 (NTLC et STBC)
 progresse d'environ 1,5 en quelques semaines au printemps 2021, se stabilise vers 2,7, puis monte à 3,5 en 2025.
 Le saut de 2021 doit être vérifié dans le bulletin officiel de la BRVM (opération sur le capital, changement de
 cours de référence ou vraie revalorisation) avant d'utiliser ces deux titres dans une analyse de performance.
@@ -1265,11 +1212,6 @@ matplot(tt, sapply(1:k2, function(g) rowMeans(liss[, sans_ap, drop = FALSE][, gr
 axe_annees()
 legend("topleft", legend = paste("Groupe", 1:k2, paste0("(", table(groupe2), ")")), col = coul_g2, lwd = 2, bty = "n")
 ```
-
-**Interprétation.** *À rédiger après lecture de ces sorties* : nombre de groupes retenu par la silhouette,
-composition des groupes, trajectoire moyenne de chacun (profil « gain précoce », « gain tardif », « stagnation »)
-et lien avec le secteur (tableau croisé). Cette section est la seule de l'étude dont le résultat n'a pas encore été
-lu ; elle sert à vérifier si l'ACP (axe « tôt / tard ») se traduit par des familles de titres distinctes.
 
 ## Synthèse de la partie 4
 
