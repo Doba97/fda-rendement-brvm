@@ -1,0 +1,7 @@
+﻿Ticker,Nom_action,Motif_exclusion
+BICB,BIIC BENIN,couverture 14% < 95%; cotation observee a partir du 2025-05-02
+ORAC,ORANGE CI,couverture 60% < 95%; cotation observee a partir du 2022-12-30
+SEMC,CROWN SIEM,couverture 60% < 95%; trou de 73 semaines
+SLBC,SOLIBRA,couverture 90% < 95%; trou de 13 semaines
+UNLC,UNILEVER CI,couverture 71% < 95%; trou de 20 semaines
+ETIT,ECOBANK TG,plus de 30% de rendements hebdomadaires nuls (titre peu liquide)

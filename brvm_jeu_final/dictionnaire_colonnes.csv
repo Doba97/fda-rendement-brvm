@@ -1,0 +1,14 @@
+﻿Colonne,Unite,Description
+Semaine,Date,Vendredi de la semaine (AAAA-MM-JJ). La derniere seance de la semaine peut preceder le vendredi.
+Ticker,Texte,Code BRVM du titre.
+Nom_action,Texte,Nom de la societe.
+Secteur,Texte,Secteur d'activite (pybrvm.get_tickers) ; vide si non renseigne.
+Prix_cloture,FCFA,Cours de cloture de la derniere seance de la semaine. Prix ajustes par la source des fractionnements (ex. SNTS) mais PAS des dividendes.
+Rendement_prix_simple,Fraction,Prix_t / Prix_(t-1) - 1. Vide si la semaine precedente est absente.
+Rendement_prix_log,Fraction,ln(Prix_t / Prix_(t-1)). Vide si la semaine precedente est absente. Variable principale de l'analyse.
+Rendement_total,Fraction,(Prix_t + Dividende_xof) / Prix_(t-1) - 1. Vide si la source n'a aucune donnee de dividendes pour le titre (SAFC) ou si la semaine precedente est absente.
+Dividende_xof,FCFA,Dividende dont la date ex tombe dans la semaine (0 = aucun connu).
+Quantite_totale,Titres,Somme des quantites echangees sur les seances de la semaine.
+Nb_seances,Entier,Nombre de seances de cotation de la semaine (apres retrait des copies de la veille).
+Flag_ex_dividende,Booleen,Vrai si une date ex-dividende tombe dans la semaine : une baisse de prix peut etre mecanique.
+Flag_semaine_courte,Booleen,Vrai si la semaine compte moins de 3 seances (jours feries ou titre peu echange).
